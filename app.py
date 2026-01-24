@@ -1,4 +1,4 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
@@ -9,13 +9,36 @@ todos = [
 ]
 
 
-@app.route('/todos')
+@app.route('/todos', methods=['GET'])
 def get_todos():
     # Now we just return the global todos list
     return jsonify(todos)
 
 
-@app.route('/todos/<int:todo_id>')
+@app.route('/todos', methods=['POST'])
+def create_todo():
+    # Step 1: Get the JSON data the user sent us
+    data = request.json
+
+    # Step 2: Create a new todo with a unique ID
+    # We take the highest existing ID and add 1
+    new_id = max(todo['id'] for todo in todos) + 1
+
+    # Step 3: Build the new todo object
+    new_todo = {
+        'id': new_id,
+        'title': data['title'],           # Get title from user's data
+        'completed': data.get('completed', False)  # Default to False if not provided
+    }
+
+    # Step 4: Add it to our list
+    todos.append(new_todo)
+
+    # Step 5: Send back the created todo with status 201 (Created)
+    return jsonify(new_todo), 201
+
+
+@app.route('/todos/<int:todo_id>', methods=['GET'])
 def get_single_todo(todo_id):
     # Loop through each todo in our list
     for todo in todos:
