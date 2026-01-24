@@ -52,5 +52,25 @@ def get_single_todo(todo_id):
     return jsonify({'error': 'Todo not found'}), 404
 
 
+@app.route('/todos/<int:todo_id>', methods=['PUT'])
+def update_todo(todo_id):
+    # Step 1: Get the JSON data the user sent us
+    data = request.json
+
+    # Step 2: Find the todo we want to update
+    for todo in todos:
+        if todo['id'] == todo_id:
+            # Step 3: Update the fields with new values
+            # We use .get() with current value as default, so user can update just one field
+            todo['title'] = data.get('title', todo['title'])
+            todo['completed'] = data.get('completed', todo['completed'])
+
+            # Step 4: Send back the updated todo
+            return jsonify(todo)
+
+    # If we didn't find it, return 404
+    return jsonify({'error': 'Todo not found'}), 404
+
+
 if __name__ == '__main__':
     app.run(debug=True)
